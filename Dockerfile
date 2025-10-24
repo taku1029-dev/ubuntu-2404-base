@@ -8,11 +8,14 @@ RUN apt-get update && \
     dbus-x11
 
 # User settings
-ARG USERNAME=taku1029
+ARG USERNAME=taku_ubu
+ARG OLD_USERNAME=ubuntu
 ARG HOST_USER_ID=1000
 ARG HOST_GROUP_ID=$HOST_USER_ID
 
-RUN echo "$USERNAME ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/$USERNAME && \
+RUN usermod -l $USERNAME -d /home/$USERNAME -m $OLD_USERNAME && \
+    groupmod -n $USERNAME $OLD_USERNAME && \
+    echo "$USERNAME ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/$USERNAME && \
     chown $HOST_USER_ID:$HOST_GROUP_ID /home/${USERNAME}
 
 WORKDIR /home/$USERNAME
