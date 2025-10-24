@@ -3,6 +3,7 @@ FROM ubuntu:24.04
 # System Update
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
+    sudo \
     vim \
     neovim \
     dbus-x11
@@ -19,6 +20,9 @@ RUN usermod -l $USERNAME -d /home/$USERNAME -m $OLD_USERNAME && \
     chown $HOST_USER_ID:$HOST_GROUP_ID /home/${USERNAME}
 
 WORKDIR /home/$USERNAME
+
+# Manage priviledge
+RUN echo "$USERNAME ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/$USERNAME
 
 # Environment setup
 
