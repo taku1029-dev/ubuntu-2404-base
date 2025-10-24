@@ -8,7 +8,7 @@ RUN apt-get update && \
     dbus-x11
 
 # User settings
-ARG USERNAME=taku_ros
+ARG USERNAME=taku1029
 ARG HOST_USER_ID=1000
 ARG HOST_GROUP_ID=$HOST_USER_ID
 
