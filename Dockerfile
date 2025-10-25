@@ -2,11 +2,12 @@ FROM ubuntu:24.04
 
 # System Update
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends \
+    apt-get install -y \
     sudo \
     vim \
     neovim \
-    dbus-x11
+    wget && \
+    apt-get autoremove -y
 
 # User settings
 ARG USERNAME=taku_ubu
@@ -17,21 +18,16 @@ ARG HOST_GROUP_ID=$HOST_USER_ID
 RUN usermod -l $USERNAME -d /home/$USERNAME -m $OLD_USERNAME && \
     groupmod -n $USERNAME $OLD_USERNAME && \
     echo "$USERNAME ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/$USERNAME && \
+    chmod 0440 /etc/sudoers.d/$USERNAME && \
     chown $HOST_USER_ID:$HOST_GROUP_ID /home/${USERNAME}
 
-WORKDIR /home/$USERNAME
-
-# Manage priviledge
-RUN echo "$USERNAME ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/$USERNAME
-
-# Environment setup
-
-# zsh setup
-RUN apt-get install --no-install-recommends \
-    zsh \
-    zsh-autosuggestions \
-    zsh-syntax-highlighting
-
+# Oh My Zsh Setup
 USER $USERNAME
+RUN sh -c "$(wget -O- https://github.com/deluan/zsh-in-docker/releases/download/v1.1.1/zsh-in-docker.sh)" -- \
+    -t eastwood \
+    -p git \
+    -p https://github.com/zsh-users/zsh-autosuggestions \
+    -p https://github.com/zsh-users/zsh-syntax-highlighting
 
-CMD ["/bin/zsh"]
+ENTRYPOINT [ "/bin/zsh" ]
+CMD ["-l"]
